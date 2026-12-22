@@ -207,7 +207,7 @@ export function UploadComposer({ unitId }: { unitId: string }) {
     <form
       onSubmit={handleSubmit}
       onPaste={handlePaste}
-      className="rounded-lg border border-neutral-200 bg-white p-4 space-y-3"
+      className="rounded-lg border border-neutral-200 bg-white p-4 space-y-3 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">Post to this unit</h2>
@@ -216,7 +216,7 @@ export function UploadComposer({ unitId }: { unitId: string }) {
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           placeholder="Your name"
-          className="w-44 rounded-md border border-neutral-300 px-2.5 py-1.5 text-xs"
+          className="w-44 rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           required
         />
       </div>
@@ -226,7 +226,7 @@ export function UploadComposer({ unitId }: { unitId: string }) {
         onChange={(e) => setBodyText(e.target.value)}
         rows={3}
         placeholder="Class notes, lecturer remarks, CAT scope, or paste a screenshot (Ctrl+V)..."
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
+        className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
       />
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
@@ -235,19 +235,19 @@ export function UploadComposer({ unitId }: { unitId: string }) {
           value={linkLabel}
           onChange={(e) => setLinkLabel(e.target.value)}
           placeholder="Link label (e.g. Meet link)"
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs sm:col-span-2"
+          className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs sm:col-span-2 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
         />
         <input
           type="url"
           value={linkUrl}
           onChange={(e) => setLinkUrl(e.target.value)}
           placeholder="https://..."
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs sm:col-span-2"
+          className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs sm:col-span-2 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
         />
         <button
           type="button"
           onClick={handleAddLink}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50"
+          className="rounded-md border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-950 dark:hover:bg-neutral-800"
         >
           Add link
         </button>
@@ -258,13 +258,13 @@ export function UploadComposer({ unitId }: { unitId: string }) {
           {links.map((item, idx) => (
             <li
               key={`${item.url}-${idx}`}
-              className="flex items-center gap-1.5 rounded bg-neutral-100 px-2 py-1"
+              className="flex items-center gap-1.5 rounded bg-neutral-100 px-2 py-1 dark:bg-neutral-800"
             >
               <span>{item.label}</span>
               <button
                 type="button"
                 onClick={() => setLinks((prev) => prev.filter((_, i) => i !== idx))}
-                className="text-neutral-500 hover:text-neutral-900"
+                className="text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
               >
                 ×
               </button>
@@ -278,13 +278,13 @@ export function UploadComposer({ unitId }: { unitId: string }) {
           {files.map((file, idx) => (
             <li
               key={`${file.name}-${file.size}-${idx}`}
-              className="flex items-center gap-1.5 rounded border border-neutral-200 bg-neutral-50 px-2.5 py-1"
+              className="flex items-center gap-1.5 rounded border border-neutral-200 bg-neutral-50 px-2.5 py-1 dark:border-neutral-700 dark:bg-neutral-800"
             >
               <span className="max-w-[220px] truncate">{file.name}</span>
               <button
                 type="button"
                 onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                className="text-neutral-500 hover:text-neutral-900"
+                className="text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
               >
                 ×
               </button>
@@ -294,7 +294,7 @@ export function UploadComposer({ unitId }: { unitId: string }) {
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="cursor-pointer text-xs font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-600">
+        <label className="cursor-pointer text-xs font-medium text-neutral-900 underline underline-offset-4 hover:text-neutral-600 dark:text-neutral-100 dark:hover:text-neutral-300">
           Choose files
           <input
             type="file"
@@ -310,22 +310,22 @@ export function UploadComposer({ unitId }: { unitId: string }) {
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-md bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+          className="rounded-md bg-neutral-900 px-4 py-2 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           {submitting ? "Uploading..." : "Post upload"}
         </button>
       </div>
 
       {skippedMessages.length > 0 ? (
-        <ul className="space-y-1 rounded border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900">
+        <ul className="space-y-1 rounded border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
           {skippedMessages.map((msg, idx) => (
             <li key={idx}>{msg}</li>
           ))}
         </ul>
       ) : null}
 
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
-      {notice ? <p className="text-xs text-emerald-700">{notice}</p> : null}
+      {error ? <p className="text-xs text-red-600 dark:text-red-400">{error}</p> : null}
+      {notice ? <p className="text-xs text-emerald-700 dark:text-emerald-400">{notice}</p> : null}
     </form>
   );
 }

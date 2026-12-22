@@ -46,33 +46,37 @@ export default async function CohortPage({
     .orderBy(asc(units.code));
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 space-y-6">
-      <header className="flex items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+    <main className="mx-auto w-full max-w-2xl px-4 py-8 space-y-6">
+      <header className="flex items-center justify-between gap-4 border-b border-neutral-200 pb-4 dark:border-neutral-800">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">{label}</h1>
-          <p className="text-xs text-neutral-600">
+          <p className="text-xs text-neutral-600 dark:text-neutral-400">
             /{cohort.slug} · {session.role === "admin" ? "Admin mode" : "Class member"}
           </p>
         </div>
-        <Link href="/" className="text-xs text-neutral-600 underline">
+        <Link href="/" className="text-xs text-neutral-600 underline dark:text-neutral-400">
           All cohorts
         </Link>
       </header>
 
       {cohortUnits.length === 0 ? (
-        <p className="text-sm text-neutral-600">No units added yet.</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">No units added yet.</p>
       ) : (
         <ul className="space-y-2">
           {cohortUnits.map((unit) => (
             <li key={unit.id}>
               <Link
                 href={`/${cohort.slug}/${unit.id}`}
-                className="block rounded-lg border border-neutral-200 p-4 hover:border-neutral-400"
+                className="block rounded-lg border border-neutral-200 bg-white p-4 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
               >
-                <p className="text-xs font-semibold text-neutral-500">{unit.code}</p>
+                <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                  {unit.code}
+                </p>
                 <p className="text-base font-medium">{unit.title}</p>
                 {unit.lecturerName ? (
-                  <p className="mt-1 text-xs text-neutral-600">{unit.lecturerName}</p>
+                  <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+                    {unit.lecturerName}
+                  </p>
                 ) : null}
               </Link>
             </li>

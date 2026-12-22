@@ -77,7 +77,7 @@ export default async function UnitPage({
 
     for (const row of commentRows) {
       const bucket = commentsByUpload.get(row.uploadId) ?? [];
-        bucket.push({
+      bucket.push({
         id: row.id,
         authorName: row.authorName,
         body: row.body,
@@ -92,22 +92,27 @@ export default async function UnitPage({
   const isAdmin = session.role === "admin";
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10 space-y-6">
-      <Link href={`/${cohort.slug}`} className="text-xs text-neutral-600 underline">
+    <main className="mx-auto w-full max-w-2xl px-4 py-8 space-y-6">
+      <Link
+        href={`/${cohort.slug}`}
+        className="text-xs text-neutral-600 underline dark:text-neutral-400"
+      >
         ← Back to {label}
       </Link>
 
-      <header className="border-b border-neutral-200 pb-4 space-y-2">
+      <header className="border-b border-neutral-200 pb-4 space-y-2 dark:border-neutral-800">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-neutral-500">{unit.code}</p>
+            <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+              {unit.code}
+            </p>
             <h1 className="text-2xl font-bold tracking-tight">{unit.title}</h1>
           </div>
           {isAdmin ? <EditUnitForm unit={unit} /> : null}
         </div>
 
         {unit.lecturerName || unit.lecturerEmail || unit.lecturerPhone ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-700">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-700 dark:text-neutral-300">
             {unit.lecturerName ? <span>{unit.lecturerName}</span> : null}
             {unit.lecturerEmail ? (
               <a href={`mailto:${unit.lecturerEmail}`} className="underline">
@@ -133,7 +138,7 @@ export default async function UnitPage({
             ) : null}
           </div>
         ) : (
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
             Lecturer details not added yet.
           </p>
         )}
@@ -142,7 +147,7 @@ export default async function UnitPage({
       <UploadComposer unitId={unit.id} />
 
       {unitUploads.length === 0 ? (
-        <p className="text-sm text-neutral-600">
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
           Nothing uploaded in this unit yet.
         </p>
       ) : (

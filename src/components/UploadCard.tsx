@@ -47,7 +47,6 @@ function isOfficeAttachment(att: UploadAttachment): boolean {
   return lower.endsWith(".pptx") || lower.endsWith(".docx") || lower.endsWith(".xlsx");
 }
 
-
 async function sha256Hex(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   const digest = await crypto.subtle.digest("SHA-256", buffer);
@@ -106,7 +105,7 @@ export function UploadCard({
     }
   }
 
-  async function handleCopyWhatsApp() {
+  function buildWhatsAppSummary(): string {
     const summaryParts: string[] = [`*${unitCode}* — uploaded by ${upload.authorName}`];
     if (upload.bodyText) {
       const trimmed = upload.bodyText.slice(0, 180);
@@ -121,14 +120,23 @@ export function UploadCard({
       summaryParts.push(`Links: ${upload.links.map((l) => l.label).join(", ")}`);
     }
     summaryParts.push(window.location.href);
+    return summaryParts.join("\n");
+  }
 
+  async function handleCopyWhatsApp() {
     try {
-      await navigator.clipboard.writeText(summaryParts.join("\n"));
+      await navigator.clipboard.writeText(buildWhatsAppSummary());
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
+  }
+
+  function handleShareWhatsApp() {
+    const shareUrl = new URL("https://wa.me");
+    shareUrl.searchParams.set("text", buildWhatsAppSummary());
+    window.open(shareUrl.toString(), "_blank", "noopener,noreferrer");
   }
 
   async function handleTogglePin() {
@@ -282,30 +290,42 @@ export function UploadCard({
   return (
     <article
       className={`rounded-lg border p-4 space-y-3 ${
-        upload.isPinned ? "border-neutral-900 bg-neutral-50" : "border-neutral-200 bg-white"
+        upload.isPinned
+          ? "border-neutral-900 bg-neutral-50 dark:border-neutral-400 dark:bg-neutral-900/90"
+          : "border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
         <div className="flex items-center gap-2">
           {upload.isPinned ? (
-            <span className="rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] font-semibold text-white dark:bg-neutral-100 dark:text-neutral-900">
               PINNED
             </span>
           ) : null}
-          <span className="font-medium text-neutral-900">{upload.authorName}</span>
+          <span className="font-medium text-neutral-900 dark:text-neutral-100">
+            {upload.authorName}
+          </span>
           <span>·</span>
           <time dateTime={upload.createdAt}>
             {new Date(upload.createdAt).toLocaleString()}
           </time>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleShareWhatsApp}
+            className="rounded border border-neutral-300 px-2 py-1 text-[11px] hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          >
+            Share to WhatsApp
+          </button>
+
           <button
             type="button"
             onClick={handleCopyWhatsApp}
-            className="rounded border border-neutral-300 px-2 py-1 text-[11px] hover:bg-neutral-50"
+            className="rounded border border-neutral-300 px-2 py-1 text-[11px] hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
           >
-            {copied ? "Copied" : "Copy for WhatsApp"}
+            {copied ? "Copied" : "Copy"}
           </button>
 
           {isAdmin ? (
@@ -314,7 +334,7 @@ export function UploadCard({
                 type="button"
                 disabled={busy}
                 onClick={handleTogglePin}
-                className="rounded border border-neutral-300 px-2 py-1 text-[11px] hover:bg-neutral-50 disabled:opacity-50"
+                className="rounded border border-neutral-300 px-2 py-1 text-[11px] hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
               >
                 {upload.isPinned ? "Unpin" : "Pin"}
               </button>
@@ -322,7 +342,7 @@ export function UploadCard({
                 type="button"
                 disabled={busy}
                 onClick={handleDeleteUpload}
-                className="rounded border border-red-300 px-2 py-1 text-[11px] text-red-700 hover:bg-red-50 disabled:opacity-50"
+                className="rounded border border-red-300 px-2 py-1 text-[11px] text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/50"
               >
                 Delete post
               </button>
@@ -332,7 +352,7 @@ export function UploadCard({
       </div>
 
       {upload.bodyText ? (
-        <p className="whitespace-pre-wrap text-sm text-neutral-900">
+        <p className="whitespace-pre-wrap text-sm text-neutral-900 dark:text-neutral-100">
           {upload.bodyText}
         </p>
       ) : null}
@@ -345,7 +365,7 @@ export function UploadCard({
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-neutral-900"
+                className="underline text-neutral-900 dark:text-neutral-100"
               >
                 {link.label}
               </a>
@@ -363,7 +383,7 @@ export function UploadCard({
             return (
               <figure
                 key={att.key}
-                className="overflow-hidden rounded-md border border-neutral-200 bg-neutral-50"
+                className="overflow-hidden rounded-md border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950"
               >
                 <a href={inlineSrc} target="_blank" rel="noopener noreferrer">
                   <img
@@ -373,13 +393,13 @@ export function UploadCard({
                   />
                 </a>
                 {isAdmin ? (
-                  <figcaption className="flex items-center justify-between border-t border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-neutral-600">
+                  <figcaption className="flex items-center justify-between border-t border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
                     <span className="truncate">{att.filename}</span>
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => handleDeleteSingleAttachment(att.key, att.filename)}
-                      className="text-red-700 hover:underline disabled:opacity-50"
+                      className="text-red-700 hover:underline disabled:opacity-50 dark:text-red-400"
                     >
                       Delete file
                     </button>
@@ -407,7 +427,7 @@ export function UploadCard({
             return (
               <li
                 key={att.key}
-                className="flex flex-wrap items-center justify-between gap-3 rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-neutral-800 dark:bg-neutral-950"
               >
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {att.filename}
@@ -429,7 +449,7 @@ export function UploadCard({
                       type="button"
                       disabled={busy}
                       onClick={() => handleDeleteSingleAttachment(att.key, att.filename)}
-                      className="text-red-700 hover:underline disabled:opacity-50"
+                      className="text-red-700 hover:underline disabled:opacity-50 dark:text-red-400"
                     >
                       Delete
                     </button>
@@ -441,8 +461,8 @@ export function UploadCard({
         </ul>
       ) : null}
 
-      <div className="border-t border-neutral-200 pt-3 space-y-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500">
+      <div className="border-t border-neutral-200 pt-3 space-y-2 dark:border-neutral-800">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
           Comments ({upload.comments.length})
         </p>
 
@@ -451,7 +471,7 @@ export function UploadCard({
             {upload.comments.map((comment) => (
               <li
                 key={comment.id}
-                className="space-y-2 rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs"
+                className="space-y-2 rounded border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs dark:border-neutral-800 dark:bg-neutral-950"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -462,7 +482,7 @@ export function UploadCard({
                     <button
                       type="button"
                       onClick={() => handleDeleteComment(comment.id)}
-                      className="shrink-0 text-[11px] text-red-600 hover:underline"
+                      className="shrink-0 text-[11px] text-red-600 hover:underline dark:text-red-400"
                     >
                       Remove
                     </button>
@@ -481,7 +501,7 @@ export function UploadCard({
                           href={imgSrc}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block overflow-hidden rounded border border-neutral-200 bg-white"
+                          className="block overflow-hidden rounded border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
                         >
                           <img
                             src={imgSrc}
@@ -503,7 +523,7 @@ export function UploadCard({
             {commentFiles.map((file, idx) => (
               <li
                 key={`${file.name}-${file.size}-${idx}`}
-                className="flex items-center gap-1.5 rounded border border-neutral-200 bg-neutral-50 px-2 py-1"
+                className="flex items-center gap-1.5 rounded border border-neutral-200 bg-neutral-50 px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
               >
                 <span className="max-w-[180px] truncate">{file.name}</span>
                 <button
@@ -511,7 +531,7 @@ export function UploadCard({
                   onClick={() =>
                     setCommentFiles((prev) => prev.filter((_, i) => i !== idx))
                   }
-                  className="text-neutral-500 hover:text-neutral-900"
+                  className="text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
                 >
                   ×
                 </button>
@@ -520,13 +540,17 @@ export function UploadCard({
           </ul>
         ) : null}
 
-        <form onSubmit={handleAddComment} onPaste={handleCommentPaste} className="flex flex-wrap items-center gap-2">
+        <form
+          onSubmit={handleAddComment}
+          onPaste={handleCommentPaste}
+          className="flex flex-wrap items-center gap-2"
+        >
           <input
             type="text"
             value={commentAuthor}
             onChange={(e) => setCommentAuthor(e.target.value)}
             placeholder="Your name"
-            className="w-32 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-xs"
+            className="w-32 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
             required
           />
           <input
@@ -534,9 +558,9 @@ export function UploadCard({
             value={commentBody}
             onChange={(e) => setCommentBody(e.target.value)}
             placeholder="Write a reply or paste a screenshot (Ctrl+V)..."
-            className="min-w-[180px] flex-1 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-xs"
+            className="min-w-[180px] flex-1 rounded border border-neutral-300 bg-white px-2.5 py-1.5 text-xs dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           />
-          <label className="cursor-pointer text-[11px] font-medium underline underline-offset-4 hover:text-neutral-600">
+          <label className="cursor-pointer text-[11px] font-medium underline underline-offset-4 hover:text-neutral-600 dark:hover:text-neutral-300">
             Image
             <input
               type="file"
@@ -555,14 +579,14 @@ export function UploadCard({
           <button
             type="submit"
             disabled={postingComment}
-            className="rounded bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+            className="rounded bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             {postingComment ? "..." : "Reply"}
           </button>
         </form>
 
         {commentSkipped.length > 0 ? (
-          <ul className="space-y-1 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+          <ul className="space-y-1 rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
             {commentSkipped.map((msg, idx) => (
               <li key={idx}>{msg}</li>
             ))}
@@ -570,7 +594,7 @@ export function UploadCard({
         ) : null}
 
         {commentError ? (
-          <p className="text-xs text-red-600">{commentError}</p>
+          <p className="text-xs text-red-600 dark:text-red-400">{commentError}</p>
         ) : null}
       </div>
     </article>
